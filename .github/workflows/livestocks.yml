@@ -1,10 +1,11 @@
+
 name: Live Stocks Single-Stream Poller
 
 on:
   schedule:
-    # 09:00, 10:00, ... 15:00 IST (UTC is 5 hours 30 minutes behind IST).
-    # Each run polls every 15 seconds for up to 55 minutes.
+    # 09:00 to 15:00 IST, Monday to Friday
     - cron: "30 3-9 * * 1-5"
+
   workflow_dispatch:
     inputs:
       force_run:
@@ -12,6 +13,7 @@ on:
         required: false
         default: true
         type: boolean
+
       max_runtime_seconds:
         description: "Loop duration in seconds (3300 = 55 minutes)"
         required: false
@@ -29,6 +31,7 @@ jobs:
   poll-stocks:
     runs-on: ubuntu-latest
     timeout-minutes: 70
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,16 +56,17 @@ jobs:
           ANGEL_MPIN: ${{ secrets.ANGEL_MPIN }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
           LIVE_SHEET_ID: ${{ secrets.LIVE_SHEET_ID }}
-          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+
           LIVE_TAB_NAME: Live_Watchlist
           HISTORY_TAB_NAME: Price_History
           HISTORY_MAX_ENTRIES: "1000"
+
           POLL_INTERVAL_SECONDS: "15"
-          MAX_RUNTIME_SECONDS: ${{ inputs.max_runtime_seconds }}
+          MAX_RUNTIME_SECONDS: ${{ inputs.max_runtime_seconds || '3300' }}
           HISTORY_FLUSH_EVERY_N_TICKS: "4"
-          FORCE_RUN: ${{ inputs.force_run }}
+          FORCE_RUN: ${{ inputs.force_run || 'false' }}
+
         run: |
-          export MAX_RUNTIME_SECONDS="${MAX_RUNTIME_SECONDS:-3300}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${FORCE_RUN}" = "true" ]; then
             python fetch_live_stocks.py --force
           else
