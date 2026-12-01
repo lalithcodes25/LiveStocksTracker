@@ -1,3 +1,4 @@
+
 name: Manage Angel One Watchlist
 
 on:
@@ -14,27 +15,33 @@ on:
           - search
           - list
           - refresh_sheet
+
       query:
         description: "Company name, underlying name, or partial trading symbol (for example Reliance)"
         required: false
         type: string
+
       exchange:
         description: "Exchange segment: NSE, BSE, NFO, BFO, MCX, CDS, NCX, or ALL"
         required: false
         default: "NSE"
         type: string
+
       trading_symbol:
         description: "Optional exact trading symbol from search output; use this to resolve ambiguous results"
         required: false
         type: string
+
       selection:
         description: "Optional 1-based result number shown in the search log"
         required: false
         type: string
+
       position:
         description: "New 1-based position for the move operation"
         required: false
         type: string
+
       confirm_remove:
         description: "Set true only when you intend to remove the selected instrument"
         required: false
@@ -52,6 +59,7 @@ jobs:
   manage-watchlist:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -75,6 +83,14 @@ jobs:
           ANGEL_CLIENT_ID: ${{ secrets.ANGEL_CLIENT_ID }}
           ANGEL_MPIN: ${{ secrets.ANGEL_MPIN }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+
+          LIVE_SHEET_ID: ${{ secrets.LIVE_SHEET_ID }}
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+
+          LIVE_TAB_NAME: Live_Watchlist
+          HISTORY_TAB_NAME: Price_History
+          HISTORY_MAX_ENTRIES: "1000"
+
           WATCHLIST_ACTION: ${{ inputs.operation }}
           STOCK_QUERY: ${{ inputs.query }}
           STOCK_EXCHANGE: ${{ inputs.exchange }}
@@ -82,13 +98,30 @@ jobs:
           STOCK_SELECTION: ${{ inputs.selection }}
           STOCK_POSITION: ${{ inputs.position }}
           CONFIRM_REMOVE: ${{ inputs.confirm_remove }}
+
         run: |
           args=(--manage "$WATCHLIST_ACTION" --exchange "$STOCK_EXCHANGE" --no-sheet-sync)
-          if [ -n "$STOCK_QUERY" ]; then args+=(--query "$STOCK_QUERY"); fi
-          if [ -n "$STOCK_TRADING_SYMBOL" ]; then args+=(--trading-symbol "$STOCK_TRADING_SYMBOL"); fi
-          if [ -n "$STOCK_SELECTION" ]; then args+=(--selection "$STOCK_SELECTION"); fi
-          if [ -n "$STOCK_POSITION" ]; then args+=(--position "$STOCK_POSITION"); fi
-          if [ "$CONFIRM_REMOVE" = "true" ]; then args+=(--yes); fi
+
+          if [ -n "$STOCK_QUERY" ]; then
+            args+=(--query "$STOCK_QUERY")
+          fi
+
+          if [ -n "$STOCK_TRADING_SYMBOL" ]; then
+            args+=(--trading-symbol "$STOCK_TRADING_SYMBOL")
+          fi
+
+          if [ -n "$STOCK_SELECTION" ]; then
+            args+=(--selection "$STOCK_SELECTION")
+          fi
+
+          if [ -n "$STOCK_POSITION" ]; then
+            args+=(--position "$STOCK_POSITION")
+          fi
+
+          if [ "$CONFIRM_REMOVE" = "true" ]; then
+            args+=(--yes)
+          fi
+
           python fetch_live_stocks.py "${args[@]}"
 
       - name: Commit updated watchlist CSV
@@ -96,7 +129,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add -- watchlist.csv
+
           if ! git diff --cached --quiet; then
             git commit -m "Update Angel One watchlist"
             git push
@@ -111,9 +146,12 @@ jobs:
           ANGEL_CLIENT_ID: ${{ secrets.ANGEL_CLIENT_ID }}
           ANGEL_MPIN: ${{ secrets.ANGEL_MPIN }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+
           LIVE_SHEET_ID: ${{ secrets.LIVE_SHEET_ID }}
           GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+
           LIVE_TAB_NAME: Live_Watchlist
           HISTORY_TAB_NAME: Price_History
           HISTORY_MAX_ENTRIES: "1000"
+
         run: python fetch_live_stocks.py --once --force
