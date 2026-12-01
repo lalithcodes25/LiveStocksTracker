@@ -4,7 +4,7 @@ name: Live Stocks Single-Stream Poller
 on:
   schedule:
     # 09:00 to 15:00 IST, Monday to Friday
-    - cron: "58 20 * * *"
+    - cron: "30 3-9 * * 1-5"
 
   workflow_dispatch:
     inputs:
