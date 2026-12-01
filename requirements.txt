@@ -1,0 +1,21 @@
+# Angel One SmartAPI
+smartapi-python
+pyotp
+logzero
+websocket-client
+six
+pycryptodome
+
+# Data processing
+pandas
+
+# HTTP requests and environment variables
+requests
+python-dotenv
+
+# Google Sheets API
+google-api-python-client
+google-auth
+
+# Excel file support (optional)
+openpyxl
